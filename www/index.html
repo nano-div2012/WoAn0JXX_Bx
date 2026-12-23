@@ -1,11 +1,592 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="id" data-theme="dark">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arzz TXD Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@property --m1{syntax:'<color>';inherits:true;initial-value:#2d5bff}
+@property --m2{syntax:'<color>';inherits:true;initial-value:#7b3cff}
+@property --m3{syntax:'<color>';inherits:true;initial-value:#00c2a8}
+:root{--blur:24px;--glass:.3;--ac:#35c27a;--on-ac:#06130c;--by:50%;--ease:cubic-bezier(.22,.8,.24,1);font-family:Sora,system-ui,-apple-system,"Segoe UI",sans-serif}
+html{transition:--m1 .7s,--m2 .7s,--m3 .7s;--mesh:radial-gradient(42% 38% at 18% 22%,var(--m1),transparent 72%),radial-gradient(40% 42% at 86% 18%,var(--m2),transparent 72%),radial-gradient(48% 42% at 58% 92%,var(--m3),transparent 72%)}
+html[data-theme=dark]{color-scheme:dark;--bgc:#0a0f1f;--tint:24,30,52;--tx:#f2f5fb;--mu:rgba(228,236,255,.66);--line:rgba(255,255,255,.18);--line2:rgba(255,255,255,.3);--sep:rgba(255,255,255,.1);--hi:rgba(255,255,255,.4);--field:rgba(6,10,24,.4);--chip:rgba(255,255,255,.12);--pill:rgba(255,255,255,.24);--sh:.4;--scrim:rgba(5,8,20,.34);--warn:#f6b94d;--m1:#2d5bff;--m2:#7b3cff;--m3:#00c2a8}
+html[data-theme=light]{color-scheme:light;--bgc:#e8eefb;--tint:255,255,255;--tx:#121a2b;--mu:rgba(18,26,43,.64);--line:rgba(255,255,255,.85);--line2:rgba(18,26,43,.28);--sep:rgba(18,26,43,.11);--hi:rgba(255,255,255,1);--field:rgba(255,255,255,.6);--chip:rgba(255,255,255,.62);--pill:rgba(255,255,255,.96);--sh:.15;--scrim:rgba(255,255,255,.16);--warn:#a85f00;--m1:#7aa7ff;--m2:#ffb3d9;--m3:#9ff0d0}
+html[data-theme=amoled]{color-scheme:dark;--bgc:#000;--tint:18,18,24;--tx:#f6f7f9;--mu:rgba(240,243,250,.62);--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.26);--sep:rgba(255,255,255,.09);--hi:rgba(255,255,255,.3);--field:rgba(255,255,255,.07);--chip:rgba(255,255,255,.1);--pill:rgba(255,255,255,.2);--sh:0;--scrim:rgba(0,0,0,.5);--warn:#f6b94d;--m1:#1b3bb8;--m2:#55209f;--m3:#007564}
+*{box-sizing:border-box}
+html{scroll-padding-bottom:120px}
+body{margin:0;color:var(--tx);min-height:100vh;line-height:1.45;background:var(--bgc);transition:background-color .5s var(--ease),color .4s var(--ease)}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.mesh{position:absolute;inset:-15%;background:var(--mesh)}
+.ph{position:absolute;inset:-70px;background:var(--bgimg) center/cover no-repeat;opacity:0;filter:blur(var(--wb,0px));transition:opacity .7s var(--ease),filter .3s}
+html.hasbg .ph{opacity:1}
+.scrim{position:absolute;inset:0;background-color:var(--scrim);transition:background-color .5s}
+.w{max-width:860px;margin:0 auto;padding:0 14px 150px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* kaca */
+.glass{position:relative;background-color:rgba(var(--tint),var(--glass));-webkit-backdrop-filter:blur(var(--blur)) saturate(180%);backdrop-filter:blur(var(--blur)) saturate(180%);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hi),inset 0 -1px 0 rgba(255,255,255,.06),0 14px 40px rgba(0,0,0,var(--sh));transition:background-color .3s var(--ease),border-color .4s,box-shadow .4s,backdrop-filter .3s,-webkit-backdrop-filter .3s}
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(380px circle at var(--mx,18%) var(--my,0%),rgba(255,255,255,.26),transparent 46%),linear-gradient(135deg,rgba(255,255,255,.18),transparent 36%)}
+html[data-theme=light] .glass::before{opacity:.75}
+
+/* banner */
+.banner{position:relative;margin:max(14px,env(safe-area-inset-top)) 0 14px;aspect-ratio:16/9;border-radius:30px;overflow:hidden;isolation:isolate;background:var(--mesh),var(--bgc);box-shadow:0 22px 60px rgba(0,0,0,var(--sh));transition:box-shadow .4s}
+.banner::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 0 var(--hi)}
+.banner.drag::after{box-shadow:inset 0 0 0 3px var(--ac)}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--by);opacity:0;transition:opacity .6s var(--ease);z-index:0}
+.banner.has img{opacity:1}
+.bhint{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:14px;font-size:13px;color:var(--mu);transition:opacity .4s;z-index:1}
+.banner.has .bhint{opacity:0;pointer-events:none}
+.banner:not(.has){cursor:pointer}
+.banner:not(.has) .hasonly{display:none}
+.btop{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:4}
+.gear{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--tx);padding:0}
+.gear svg{transition:transform .55s var(--ease)}
+.btop.open .gear svg{transform:rotate(90deg)}
+.menu{display:flex;flex-direction:column;align-items:flex-end;gap:8px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top right;transition:opacity .3s var(--ease),transform .4s var(--ease),visibility 0s .4s}
+.btop.open .menu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.gb{border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--tx)}
+.gb:active{transform:scale(.96)}
+.bttl{position:absolute;left:14px;bottom:14px;z-index:4;padding:8px 14px;border-radius:16px;max-width:calc(100% - 28px)}
+.bttl h1{margin:0;font-size:var(--tit,17px);line-height:1.15;letter-spacing:-.01em;font-weight:700}
+.bttl p{margin:2px 0 0;font-size:max(9px,calc(var(--tit,17px)*.62));color:var(--mu)}
+
+/* kartu */
+.card{border-radius:26px;padding:18px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:8px}
+.badge{background:var(--ac);color:var(--on-ac);border-radius:99px;font-size:12px;padding:1px 9px;font-weight:700;transition:background-color .4s}
+summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .35s var(--ease);margin-right:4px}
+details[open] summary::after{transform:rotate(225deg)}
+.lk{display:grid;gap:16px;margin-top:16px}
+.drop{border:1.5px dashed var(--line2);border-radius:20px;padding:26px 14px;text-align:center;background:var(--field);transition:border-color .2s,background-color .3s,transform .3s var(--ease)}
+.drop.on{border-color:var(--ac);transform:scale(1.01)}
+.drop b{display:block;font-size:17px;margin-bottom:4px}
+.drop span{color:var(--mu);font-size:13px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.b{border:0;border-radius:14px;padding:11px 18px;font-weight:600;cursor:pointer;color:var(--on-ac);background-image:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 60%);background-color:var(--ac);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px color-mix(in srgb,var(--ac) 40%,transparent);transition:transform .25s var(--ease),filter .2s,background-color .4s,box-shadow .4s}
+.b:hover{filter:brightness(1.08)}.b:active{transform:scale(.96)}
+.b:disabled{opacity:.4;cursor:not-allowed;filter:none;transform:none}
+.b.g{background-image:none;background-color:var(--chip);color:var(--tx);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hi)}
+.b.sm{padding:5px 12px;font-size:13px;margin-left:auto;border-radius:99px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mu)}
+.lb{display:flex;justify-content:space-between}.lb b{color:var(--tx);font-weight:600}
+.in,select{background:var(--field);border:1px solid var(--sep);border-radius:12px;padding:10px 12px;width:100%;color:var(--tx);transition:background-color .4s,border-color .3s}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;padding-top:2px}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.hint{font-size:12px;color:var(--mu);margin:12px 0 0}
+.f2{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--mu);flex-wrap:wrap}
+.sws{display:flex;gap:10px}
+.wall{display:grid;gap:12px}
+.wbt{display:flex;gap:8px}
+.wbt .b{padding:8px 14px;font-size:13px;border-radius:99px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 8px rgba(0,0,0,.25);transition:transform .3s var(--ease),border-color .3s}
+.sw.on{border-color:var(--tx);transform:scale(1.12)}
+.seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:18px;background:var(--field);border:1px solid var(--sep)}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:14px;background:var(--pill);box-shadow:inset 0 1px 0 var(--hi),0 3px 12px rgba(0,0,0,.18);transform:translateX(calc(var(--i,2)*100%));transition:transform .5s var(--ease),background-color .4s}
+.seg button{position:relative;background:none;border:0;padding:9px 2px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mu);transition:color .3s}
+.seg button.on{color:var(--tx)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--ac) var(--p),var(--field) var(--p));border:1px solid var(--sep)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.35),inset 0 -2px 4px rgba(0,0,0,.12);transition:transform .25s var(--ease)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--field)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--ac)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
+
+/* daftar */
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--sep);flex-wrap:wrap}
+.row:first-child{border-top:0}
+.th{width:54px;height:54px;border-radius:12px;flex:none;background-color:#7d8594;background-image:linear-gradient(45deg,#9aa1af 25%,transparent 25%,transparent 75%,#9aa1af 75%),linear-gradient(45deg,#9aa1af 25%,transparent 25%,transparent 75%,#9aa1af 75%);background-size:10px 10px;background-position:0 0,5px 5px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--sep)}
+.th img{width:100%;height:100%;object-fit:contain;display:block}
+.inf{flex:1;min-width:150px}
+.inf .nm{background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 6px;margin-left:-6px;width:100%;font-weight:600}
+.inf .nm:hover,.inf .nm:focus{border-color:var(--sep);background:var(--field)}
+.mt{font-size:12px;color:var(--mu)}
+.tag{font-weight:600}.tag.a{color:var(--warn)}.tag.o{color:var(--mu)}
+.row select{width:auto;min-width:130px;padding:8px 10px;font-size:13px}
+.x{background:var(--chip);border:1px solid var(--sep);border-radius:12px;width:36px;height:36px;color:var(--mu);cursor:pointer;transition:color .2s,border-color .2s,transform .25s var(--ease)}
+.x:hover{color:#ff6b7a;border-color:#ff6b7a}.x:active{transform:scale(.92)}
+.empty{color:var(--mu);font-size:14px;margin:4px 0;text-align:center;padding:10px 0}
+.res{display:flex;gap:12px;align-items:center;padding:12px 12px 12px 14px;border:1px solid var(--sep);border-radius:20px;background:var(--field);margin-top:10px}
+.fi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--on-ac);background-image:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 60%);background-color:var(--ac);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);transition:background-color .4s}
+.ri{flex:1;min-width:0}
+.ri b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri small{color:var(--mu);font-size:12px}
+.dl{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:11px 20px 11px 16px;font-weight:600;font-size:14px;cursor:pointer;color:var(--on-ac);background-image:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 60%);background-color:var(--ac);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 8px 22px color-mix(in srgb,var(--ac) 45%,transparent);transition:transform .3s var(--ease),box-shadow .3s,background-color .4s,filter .2s}
+.dl svg{width:18px;height:18px;transition:transform .35s var(--ease)}
+.dl:hover{filter:brightness(1.08)}.dl:hover svg{transform:translateY(2px)}
+.dl:active{transform:scale(.95)}
+.dl.done{filter:saturate(.8) brightness(1.05)}
+.bar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(860px,calc(100% - 24px));padding:10px 10px 10px 20px;border-radius:28px;display:flex;gap:12px;align-items:center;z-index:5}
+.bar .st{flex:1;font-size:13px;color:var(--mu)}
+.bar .b{padding:12px 24px;border-radius:20px}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:rgba(60,18,26,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,107,122,.6);color:#ffe1e5;padding:10px 16px;border-radius:16px;font-size:13px;max-width:92vw;display:none;z-index:9}
+/* panel tampilan ringkas */
+#look{padding:12px;border-radius:22px}
+#look summary{font-size:14px;padding:2px 4px}
+#look .lk{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+#look .seg{grid-column:1/-1;padding:3px;border-radius:14px}
+#look .seg i{top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border-radius:11px}
+#look .seg button{padding:7px 2px;font-size:12px}
+.grp{display:grid;gap:8px;align-content:start;padding:10px 12px 12px;border-radius:16px;background:var(--field);border:1px solid var(--sep)}
+.gt{font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.02em}
+#look label.f{font-size:12px;gap:0}
+#look .lb b{font-size:12px}
+#look input[type=range]{height:22px}
+#look input[type=range]::-webkit-slider-runnable-track{height:6px}
+#look input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px}
+#look input[type=range]::-moz-range-track,#look input[type=range]::-moz-range-progress{height:6px}
+#look input[type=range]::-moz-range-thumb{width:20px;height:20px}
+#look .sw{width:24px;height:24px}
+#look .sws{gap:8px;flex-wrap:wrap}
+#look .chk{font-size:12px;gap:8px;color:var(--mu);padding-top:0}
+#look .chk input{width:16px;height:16px}
+#look .wbt{gap:6px}
+#look .wbt .b,#look .rst{padding:6px 12px;font-size:12px;border-radius:99px}
+#look .rst{justify-self:start}
+@media (prefers-reduced-motion:reduce){*,*::before,html{transition:none!important}}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<div class="bg" aria-hidden="true"><div class="mesh"></div><div class="ph"></div><div class="scrim"></div></div>
+<div class="w">
+  <header class="banner" id="banner">
+    <img id="bimg" alt="">
+    <div class="bhint"><button class="b" id="bAdd">Tambah foto banner</button><span>Rasio 16:9. Pakai foto apa saja, atau tarik ke sini.</span></div>
+    <div class="btop" id="bTop">
+      <button class="gear glass" id="bGear" aria-label="Pengaturan banner" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <div class="menu" id="bMenu">
+        <button class="gb glass" id="bLook">Tampilan</button>
+        <button class="gb glass hasonly" id="bPick">Ganti foto</button>
+        <button class="gb glass hasonly" id="bClr">Hapus</button>
+      </div>
+    </div>
+    <div class="bttl glass"><h1>Arzz TXD Studio</h1><p>PNG ke TXD untuk GTA SA PC</p></div>
+  </header>
+  <input type="file" id="bf" accept="image/*" hidden>
+
+  <details class="card glass" id="look">
+    <summary>Tampilan</summary>
+    <div class="lk">
+      <div class="seg" id="seg" role="group" aria-label="Tema"><i></i><button data-t="auto">Otomatis</button><button data-t="light">Terang</button><button data-t="dark">Gelap</button><button data-t="amoled">AMOLED</button></div>
+      <div class="grp"><span class="gt">Kaca</span>
+        <label class="f"><span class="lb">Blur <b id="vBlur"></b></span><input type="range" id="rBlur" min="0" max="60"></label>
+        <label class="f"><span class="lb">Transparansi <b id="vTrans"></b></span><input type="range" id="rTrans" min="0" max="95"></label>
+      </div>
+      <div class="grp"><span class="gt">Banner dan judul</span>
+        <label class="f"><span class="lb">Posisi foto <b id="vBy"></b></span><input type="range" id="rBy" min="0" max="100"></label>
+        <label class="f"><span class="lb">Ukuran judul <b id="vTit"></b></span><input type="range" id="rTit" min="10" max="40"></label>
+      </div>
+      <div class="grp"><span class="gt">Wallpaper</span>
+        <div class="wbt"><button class="b g" id="wPick">Pilih foto</button><button class="b g" id="wClr">Hapus</button></div>
+        <label class="f"><span class="lb">Blur <b id="vWb"></b></span><input type="range" id="rWb" min="0" max="40"></label>
+        <label class="chk"><input type="checkbox" id="ubg" checked> Tanpa wallpaper, pakai foto banner</label>
+        <input type="file" id="wf" accept="image/*" hidden>
+      </div>
+      <div class="grp"><span class="gt">Warna aksen</span>
+        <div class="sws" id="sws"></div>
+        <button class="b g rst" id="uRst">Kembalikan awal</button>
+      </div>
+    </div>
+  </details>
+
+  <section class="card glass">
+    <h2>1. Tambah texture</h2>
+    <div class="drop" id="drop">
+      <b>Tarik file ke sini</b>
+      <span>PNG (boleh banyak sekaligus) atau arsip ZIP berisi PNG</span>
+      <div class="btns">
+        <button class="b" id="pickFiles">Pilih file</button>
+        <button class="b g" id="pickDir">Pilih folder</button>
+      </div>
+    </div>
+    <p class="hint">RAR dan 7z tidak bisa dibuka langsung oleh browser. Ekstrak dulu, lalu pilih PNG-nya atau jadikan ZIP.</p>
+    <input type="file" id="fi" multiple accept=".png,image/png,.zip,.rar,.7z" hidden>
+    <input type="file" id="fd" webkitdirectory multiple hidden>
+  </section>
+
+  <section class="card glass">
+    <h2>2. Pengaturan</h2>
+    <div class="grid">
+      <label class="f">Nama file TXD
+        <input class="in" id="nm" value="alpha" spellcheck="false">
+      </label>
+      <label class="f">Hasil
+        <select id="mode">
+          <option value="one">Satu TXD berisi semua texture</option>
+          <option value="split">Pisah: tanpa alpha dan dengan alpha</option>
+        </select>
+      </label>
+      <label class="f">Format default
+        <select id="gfmt">
+          <option value="auto">Otomatis (DXT1 tanpa alpha, DXT5 dengan alpha)</option>
+          <option value="dxt1">DXT1 (kecil, alpha 1 bit)</option>
+          <option value="dxt3">DXT3 (alpha tajam)</option>
+          <option value="dxt5">DXT5 (alpha halus)</option>
+          <option value="argb">ARGB8888 (tanpa kompresi, dengan alpha)</option>
+          <option value="rgb">RGB888 (tanpa kompresi, tanpa alpha)</option>
+        </select>
+      </label>
+      <label class="f">Maks ukuran per file TXD
+        <select id="lim">
+          <option value="0">Tanpa batas</option>
+          <option value="8">8 MB (dipecah otomatis)</option>
+          <option value="16">16 MB (dipecah otomatis)</option>
+          <option value="32">32 MB (dipecah otomatis)</option>
+        </select>
+      </label>
+      <label class="f">Ukuran maksimal texture
+        <select id="mx">
+          <option value="0">Sesuai aslinya</option>
+          <option value="2048">2048 px</option>
+          <option value="1024">1024 px</option>
+          <option value="512">512 px</option>
+          <option value="256">256 px</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <label class="chk"><input type="checkbox" id="mip" checked> Buat mipmap</label>
+      <label class="chk"><input type="checkbox" id="pot" checked> Bulatkan ke power of two (256, 512, 1024, ...)</label>
+    </div>
+    <p class="hint">Mode pisah menghasilkan <b id="n1">alpha</b>.txd untuk texture tanpa alpha dan <b id="n2">alpha</b>_alpha.txd untuk texture dengan alpha.</p>
+  </section>
+
+  <section class="card glass">
+    <h2>3. Daftar texture <span class="badge" id="cnt">0</span>
+      <button class="b g sm" id="clr">Kosongkan</button>
+    </h2>
+    <div id="list"></div>
+  </section>
+
+  <section class="card glass" id="resCard" hidden>
+    <h2>4. Hasil</h2>
+    <div id="res"></div>
+    <p class="hint" id="warn" hidden>Ada file lebih dari 24 MB. Di aplikasi APK, unduhan sebesar ini bisa membuatnya tertutup sendiri. Pilih "Maks ukuran per file TXD", kecilkan ukuran maksimal texture, atau pakai format DXT.</p>
+    <p class="hint">Cek hasilnya di Magic.TXD atau TXD Workshop sebelum dimasukkan ke game.</p>
+  </section>
+</div>
+
+<div class="bar glass"><div class="st" id="st">Belum ada texture.</div><button class="b" id="build" disabled>Buat TXD</button></div>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const items=[],outs=[];let uid=0;
+const FM={auto:'Otomatis',dxt1:'DXT1',dxt3:'DXT3',dxt5:'DXT5',argb:'ARGB8888',rgb:'RGB888'};
+const SP={dxt1:{r:0x200,fc:'DXT1',dp:16,c:1},dxt3:{r:0x300,fc:'DXT3',dp:16,c:1},dxt5:{r:0x300,fc:'DXT5',dp:16,c:1},argb:{r:0x500,d3:21,dp:32},rgb:{r:0x600,d3:22,dp:32}};
+const tick=()=>new Promise(r=>setTimeout(r,0));
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',5500)}
+
+/* ---------- baca ZIP ---------- */
+async function readZip(buf){
+  if(typeof DecompressionStream==='undefined')throw Error('browser ini belum mendukung baca ZIP, pakai Chrome terbaru');
+  const d=new DataView(buf),u=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65600);i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw Error('bukan file ZIP yang valid');
+  const n=d.getUint16(e+10,true);let p=d.getUint32(e+16,true);const out=[];
+  for(let k=0;k<n;k++){
+    if(d.getUint32(p,true)!==0x02014b50)break;
+    const fl=d.getUint16(p+8,true),m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),el=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),lo=d.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+    if(!/\.png$/i.test(name)||name.includes('__MACOSX')||(fl&1))continue;
+    const ls=lo+30+d.getUint16(lo+26,true)+d.getUint16(lo+28,true),raw=u.subarray(ls,ls+cs);
+    let data;
+    if(m===0)data=raw;
+    else if(m===8)data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else continue;
+    out.push({name,data:new Blob([data],{type:"image/png"})});
+  }
+  return out;
+}
+
+/* ---------- tambah file ---------- */
+async function addPng(path,blob){
+  let base=path.split('/').pop().replace(/\.png$/i,'').replace(/[^\w\-]/g,'_').slice(0,31)||'texture';
+  let nm=base,i=2;
+  while(items.some(x=>x.name.toLowerCase()===nm.toLowerCase()))nm=base.slice(0,28)+'_'+i++;
+  try{
+    const bmp=await createImageBitmap(blob),W=bmp.width,H=bmp.height;
+    const sh=Math.max(1,Math.min(H,Math.floor(2e6/W)));
+    const c=document.createElement('canvas');c.width=W;c.height=sh;
+    const x=c.getContext('2d',{willReadFrequently:true});let al=false;
+    for(let y=0;y<H&&!al;y+=sh){
+      const hh=Math.min(sh,H-y);x.clearRect(0,0,W,sh);x.drawImage(bmp,0,y,W,hh,0,0,W,hh);
+      const px=x.getImageData(0,0,W,hh).data;
+      for(let k=3;k<px.length;k+=4)if(px[k]<255){al=true;break}
+    }
+    c.width=c.height=0;
+    const tc=document.createElement('canvas'),ts=Math.min(1,96/Math.max(W,H));
+    tc.width=Math.max(1,Math.round(W*ts));tc.height=Math.max(1,Math.round(H*ts));
+    tc.getContext('2d').drawImage(bmp,0,0,tc.width,tc.height);
+    const url=tc.toDataURL('image/png');
+    bmp.close();
+    items.push({id:++uid,name:nm,w:W,h:H,file:blob,hasAlpha:al,fmt:'def',url});
+  }catch(err){toast('Gagal membaca '+path)}
+}
+async function addFiles(list){
+  for(const f of list){
+    const n=f.name.toLowerCase();
+    if(n.endsWith('.png'))await addPng(f.name,f);
+    else if(n.endsWith('.zip')){
+      try{const z=await readZip(await f.arrayBuffer());if(!z.length)toast('Tidak ada PNG di dalam '+f.name);
+        for(const e of z)await addPng(e.name,e.data)}
+      catch(err){toast('ZIP gagal dibuka: '+err.message)}
+    }else if(/\.(rar|7z)$/.test(n))toast('RAR dan 7z tidak bisa dibuka di browser. Ekstrak dulu atau jadikan ZIP.');
+  }
+  render();
+}
+
+/* ---------- UI ---------- */
+function render(){
+  $('#cnt').textContent=items.length;
+  $('#list').innerHTML=items.map(it=>`<div class="row" data-id="${it.id}"><div class="th"><img src="${it.url}" alt=""></div><div class="inf"><input class="nm" value="${it.name}" maxlength="31" spellcheck="false" aria-label="Nama texture"><div class="mt">${it.w}×${it.h} px, <span class="tag ${it.hasAlpha?'a':'o'}">${it.hasAlpha?'ada alpha':'tanpa alpha'}</span></div></div><select class="ft" aria-label="Format">${['def',...Object.keys(FM)].map(k=>`<option value="${k}"${it.fmt===k?' selected':''}>${k==='def'?'Ikuti default':FM[k]}</option>`).join('')}</select><button class="x" title="Hapus" aria-label="Hapus">✕</button></div>`).join('')||'<p class="empty">Belum ada texture. Tambahkan PNG atau ZIP di langkah 1.</p>';
+  $('#build').disabled=!items.length;
+  const a=items.filter(i=>i.hasAlpha).length;
+  $('#st').textContent=items.length?`${items.length} texture, ${a} dengan alpha, ${items.length-a} tanpa alpha`:'Belum ada texture.';
+}
+$('#list').addEventListener('input',e=>{if(!e.target.classList.contains('nm'))return;
+  const it=items.find(x=>x.id==e.target.closest('.row').dataset.id);
+  const v=e.target.value.replace(/[^\w\-]/g,'_').slice(0,31);if(v!==e.target.value)e.target.value=v;it.name=v});
+$('#list').addEventListener('change',e=>{if(!e.target.classList.contains('ft'))return;
+  items.find(x=>x.id==e.target.closest('.row').dataset.id).fmt=e.target.value});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;
+  const i=items.findIndex(x=>x.id==b.closest('.row').dataset.id);URL.revokeObjectURL(items[i].url);items.splice(i,1);render()});
+$('#clr').onclick=()=>{items.forEach(i=>URL.revokeObjectURL(i.url));items.length=0;render()};
+$('#pickFiles').onclick=()=>$('#fi').click();
+$('#pickDir').onclick=()=>$('#fd').click();
+for(const id of['#fi','#fd'])$(id).onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+$('#nm').oninput=()=>{const n=$('#nm').value.replace(/\.txd$/i,'').replace(/[^\w\-]/g,'_')||'alpha';$('#n1').textContent=n;$('#n2').textContent=n};
+
+/* ---------- gambar & mipmap ---------- */
+const pot=n=>Math.pow(2,Math.max(0,Math.round(Math.log2(n))));
+function down(s,w,h){
+  const nw=Math.max(1,w>>1),nh=Math.max(1,h>>1),o=new Uint8ClampedArray(nw*nh*4);
+  for(let y=0;y<nh;y++)for(let x=0;x<nw;x++)for(let c=0;c<4;c++){
+    let t=0;
+    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)t+=s[(Math.min(h-1,y*2+dy)*w+Math.min(w-1,x*2+dx))*4+c];
+    o[(y*nw+x)*4+c]=(t+2)>>2;
+  }
+  return{w:nw,h:nh,d:o};
+}
+function bgra(s,opaque){const o=new Uint8Array(s.length);for(let i=0;i<s.length;i+=4){o[i]=s[i+2];o[i+1]=s[i+1];o[i+2]=s[i];o[i+3]=opaque?255:s[i+3]}return o}
+
+/* ---------- kompresi DXT ---------- */
+function colorBlk(b,o,p,one){
+  const mn=[255,255,255],mx=[0,0,0];let tr=false;
+  for(let i=0;i<16;i++){
+    if(one&&b[i*4+3]<128){tr=true;continue}
+    for(let c=0;c<3;c++){const v=b[i*4+c];if(v<mn[c])mn[c]=v;if(v>mx[c])mx[c]=v}
+  }
+  if(mx[0]<mn[0]){mn.fill(0);mx.fill(0)}
+  for(let c=0;c<3;c++){const d=(mx[c]-mn[c])>>4;mn[c]+=d;mx[c]-=d}
+  const pk=v=>((v[0]>>3)<<11)|((v[1]>>2)<<5)|(v[2]>>3);
+  const e5=v=>(v<<3)|(v>>2),e6=v=>(v<<2)|(v>>4);
+  const up=v=>[e5((v>>11)&31),e6((v>>5)&63),e5(v&31)];
+  let c0=pk(mx),c1=pk(mn);
+  if(tr&&c0>c1)[c0,c1]=[c1,c0];
+  const four=c0>c1,P=up(c0),Q=up(c1);
+  const pal=four?[P,Q,P.map((v,i)=>(2*v+Q[i])/3),P.map((v,i)=>(v+2*Q[i])/3)]:[P,Q,P.map((v,i)=>(v+Q[i])/2)];
+  o[p]=c0&255;o[p+1]=c0>>8;o[p+2]=c1&255;o[p+3]=c1>>8;
+  for(let i=0;i<16;i++){
+    let bi=0;
+    if(tr&&b[i*4+3]<128)bi=3;
+    else{let bd=1e9;for(let j=0;j<pal.length;j++){const q=pal[j],d=(q[0]-b[i*4])**2+(q[1]-b[i*4+1])**2+(q[2]-b[i*4+2])**2;if(d<bd){bd=d;bi=j}}}
+    o[p+4+(i>>2)]|=bi<<((i&3)*2);
+  }
+}
+function alphaBlk(b,o,p){
+  let mn=255,mx=0;
+  for(let i=0;i<16;i++){const a=b[i*4+3];if(a<mn)mn=a;if(a>mx)mx=a}
+  o[p]=mx;o[p+1]=mn;if(mx===mn)return;
+  const pal=[mx,mn];for(let i=1;i<=6;i++)pal.push(((7-i)*mx+i*mn)/7);
+  for(let i=0;i<16;i++){
+    const a=b[i*4+3];let bi=0,bd=1e9;
+    for(let j=0;j<8;j++){const d=Math.abs(pal[j]-a);if(d<bd){bd=d;bi=j}}
+    for(let k=0;k<3;k++)if((bi>>k)&1){const t=3*i+k;o[p+2+(t>>3)]|=1<<(t&7)}
+  }
+}
+function encDXT(s,w,h,k,one){
+  const bw=Math.max(1,(w+3)>>2),bh=Math.max(1,(h+3)>>2),bs=k===1?8:16;
+  const o=new Uint8Array(bw*bh*bs),b=new Uint8Array(64);let p=0;
+  for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){
+    for(let i=0;i<16;i++){
+      const x=Math.min(w-1,bx*4+(i&3)),y=Math.min(h-1,by*4+(i>>2)),q=(y*w+x)*4;
+      b[i*4]=s[q];b[i*4+1]=s[q+1];b[i*4+2]=s[q+2];b[i*4+3]=s[q+3];
+    }
+    if(k===3)for(let i=0;i<8;i++)o[p+i]=(b[i*8+3]>>4)|((b[i*8+7]>>4)<<4);
+    else if(k===5)alphaBlk(b,o,p);
+    colorBlk(b,o,k===1?p:p+8,k===1&&one);
+    p+=bs;
+  }
+  return o;
+}
+
+/* ---------- tulis TXD (RenderWare 3.6.0.3, D3D9), disusun dari Blob agar hemat memori ---------- */
+const VER=0x1803FFFF;
+const u4=n=>{const a=new Uint8Array(4);new DataView(a.buffer).setUint32(0,n,true);return a};
+function chh(type,len){const o=new Uint8Array(12),d=new DataView(o.buffer);d.setUint32(0,type,true);d.setUint32(4,len,true);d.setUint32(8,VER,true);return o}
+function texBlob(t){
+  const sp=SP[t.f],hd=new Uint8Array(88),d=new DataView(hd.buffer);
+  d.setUint32(0,9,true);d.setUint32(4,0x1106,true);
+  for(let i=0;i<t.name.length;i++)hd[8+i]=t.name.charCodeAt(i);
+  d.setUint32(72,(t.f==='dxt1'?(t.alpha?0x100:0x200):sp.r)|(t.levels.length>1?0x8000:0),true);
+  if(sp.fc)for(let i=0;i<4;i++)hd[76+i]=sp.fc.charCodeAt(i);else d.setUint32(76,sp.d3,true);
+  d.setUint16(80,t.w,true);d.setUint16(82,t.h,true);
+  hd[84]=sp.dp;hd[85]=t.levels.length;hd[86]=4;hd[87]=(sp.c?8:0)|(t.alpha?1:0);
+  const body=[hd];let bl=88;
+  for(const l of t.levels){body.push(u4(l.length),l);bl+=4+l.length}
+  return new Blob([chh(0x15,bl+24),chh(1,bl),...body,chh(3,0)]);
+}
+function txdBlob(bs){
+  const hdr=new Uint8Array(4),dv=new DataView(hdr.buffer);dv.setUint16(0,bs.length,true);dv.setUint16(2,9,true);
+  const total=16+bs.reduce((n,b)=>n+b.size,0)+12;
+  return new Blob([chh(0x16,total),chh(1,4),hdr,...bs,chh(3,0)],{type:'application/octet-stream'});
+}
+
+/* ---------- proses ---------- */
+const resolve=(it,g)=>{let f=it.fmt==='def'?g:it.fmt;if(f==='auto')f=it.hasAlpha?'dxt5':'dxt1';return f};
+const hasA=(it,f)=>f==='dxt3'||f==='dxt5'||f==='argb'||(f==='dxt1'&&it.hasAlpha);
+const encLevel=(l,f,al)=>f==='dxt1'?encDXT(l.d,l.w,l.h,1,al):f==='dxt3'?encDXT(l.d,l.w,l.h,3):f==='dxt5'?encDXT(l.d,l.w,l.h,5):bgra(l.d,f==='rgb');
+async function makeTex(it,f){
+  let w=it.w,h=it.h;const mx=+$('#mx').value;
+  if(mx&&Math.max(w,h)>mx){const s=mx/Math.max(w,h);w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s))}
+  if($('#pot').checked){w=pot(w);h=pot(h)}
+  const bmp=await createImageBitmap(it.file);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,w,h);bmp.close();
+  let cur={w,h,d:x.getImageData(0,0,w,h).data};c.width=c.height=0;
+  const mip=$('#mip').checked,levels=[];
+  for(;;){
+    levels.push(encLevel(cur,f,it.hasAlpha));
+    if(!mip||(cur.w<=1&&cur.h<=1))break;
+    cur=down(cur.d,cur.w,cur.h);
+  }
+  return{name:it.name,w,h,f,levels,alpha:hasA(it,f)};
+}
+async function build(){
+  const btn=$('#build');btn.disabled=true;outs.length=0;showRes();
+  const base=($('#nm').value.replace(/\.txd$/i,'').replace(/[^\w\-]/g,'_'))||'alpha';
+  const split=$('#mode').value==='split',g=$('#gfmt').value,lim=+$('#lim').value*1048576;
+  const grp={n:[],a:[]},one=[];
+  try{
+    for(let i=0;i<items.length;i++){
+      btn.textContent=`Memproses ${i+1}/${items.length}`;await tick();
+      const it=items[i],f=resolve(it,g),t=await makeTex(it,f);
+      const e={name:t.name,f:t.f,w:t.w,h:t.h,blob:texBlob(t)};
+      (split?(t.alpha?grp.a:grp.n):one).push(e);t.levels=null;
+    }
+    const jobs=split?[[base+'.txd',grp.n],[base+'_alpha.txd',grp.a]]:[[base+'.txd',one]];
+    for(const[name,list]of jobs){
+      if(!list.length)continue;
+      const parts=[];let cur=[],sz=0;
+      for(const e of list){if(lim&&cur.length&&sz+e.blob.size>lim){parts.push(cur);cur=[];sz=0}cur.push(e);sz+=e.blob.size}
+      parts.push(cur);
+      parts.forEach((p,i)=>outs.push({name:parts.length>1?name.replace(/\.txd$/,`_${i+1}.txd`):name,blob:txdBlob(p.map(e=>e.blob)),ts:p}));
+    }
+  }catch(err){toast('Gagal membuat TXD: '+err.message)}
+  btn.textContent='Buat TXD';btn.disabled=false;showRes();
+}
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':(n/1024).toFixed(1)+' KB';
+function showRes(){
+  $('#resCard').hidden=!outs.length;
+  $('#res').innerHTML=outs.map((o,i)=>`<div class="res"><span class="fi">TXD</span><div class="ri"><b>${o.name}</b><small>${o.ts.length} texture, ${fmtSize(o.blob.size)}</small></div><button class="dl" data-i="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Unduh</span></button></div>`).join('');
+  $('#warn').hidden=!outs.some(o=>o.blob.size>24*1048576);
+  if(outs.length)$('#resCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const o=outs[b.dataset.i],a=document.createElement('a');
+  a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),120000);
+  const l=b.querySelector('span');l.textContent='Terunduh';b.classList.add('done');setTimeout(()=>{l.textContent='Unduh';b.classList.remove('done')},2500)});
+$('#build').onclick=build;
+render();
+/* ---------- tampilan: tema, kaca, banner ---------- */
+const UI={theme:'dark',blur:24,trans:70,ac:'#35c27a',by:50,usebg:true,tit:17,wb:6},DEF={...UI};
+let bannerData=null,wall=null;
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+try{Object.assign(UI,JSON.parse(ls('txd.ui')||'{}'))}catch(e){}
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: light)');
+const COLORS=[['#35c27a','Hijau'],['#4aa3ff','Biru'],['#a78bfa','Ungu'],['#ff6fae','Pink'],['#ffa24a','Oranye'],['#e9eef8','Putih']];
+$('#sws').innerHTML=COLORS.map(([c,n])=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+function applyUI(save=true){
+  const t=UI.theme==='auto'?(mq.matches?'light':'dark'):UI.theme;
+  root.dataset.theme=t;
+  root.style.setProperty('--blur',UI.blur+'px');
+  root.style.setProperty('--glass',Math.max(.03,1-UI.trans/100).toFixed(3));
+  root.style.setProperty('--ac',UI.ac);root.style.setProperty('--by',UI.by+'%');
+  root.style.setProperty('--tit',UI.tit+'px');root.style.setProperty('--wb',UI.wb+'px');
+  updateBg();
+  $('#seg').style.setProperty('--i',['auto','light','dark','amoled'].indexOf(UI.theme));
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===UI.theme));
+  document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===UI.ac));
+  for(const[id,k,u]of[['Blur','blur',' px'],['Trans','trans','%'],['By','by','%'],['Tit','tit',' px'],['Wb','wb',' px']]){
+    const r=$('#r'+id);r.value=UI[k];r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');$('#v'+id).textContent=UI[k]+u;
+  }
+  $('#ubg').checked=UI.usebg;
+  if(save)ls('txd.ui',JSON.stringify(UI));
+}
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){UI.theme=b.dataset.t;applyUI()}});
+mq.addEventListener('change',()=>{if(UI.theme==='auto')applyUI(false)});
+[['Blur','blur'],['Trans','trans'],['By','by'],['Tit','tit'],['Wb','wb']].forEach(([id,k])=>$('#r'+id).addEventListener('input',e=>{UI[k]=+e.target.value;applyUI()}));
+$('#sws').addEventListener('click',e=>{const b=e.target.closest('.sw');if(b){UI.ac=b.dataset.c;applyUI()}});
+$('#ubg').onchange=e=>{UI.usebg=e.target.checked;applyUI()};
+$('#uRst').onclick=()=>{Object.assign(UI,DEF);applyUI()};
+
+async function toData(file,max){
+  const bmp=await createImageBitmap(file),s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.86);
+}
+function store(k,d){try{localStorage.setItem(k,d)}catch(e){toast('Foto terlalu besar untuk disimpan, tetap dipakai selama halaman terbuka.')}}
+function updateBg(){
+  const img=wall||(UI.usebg?bannerData:null);
+  if(img){root.style.setProperty('--bgimg',`url("${img}")`);root.classList.add('hasbg')}else root.classList.remove('hasbg');
+}
+async function setBanner(file){try{showBanner(await toData(file,1600),true)}catch(e){toast('Foto tidak bisa dibaca. Coba JPG, PNG, atau WebP.')}}
+function showBanner(d,sv){bannerData=d;$('#bimg').src=d;$('#banner').classList.add('has');updateBg();if(sv)store('txd.banner',d)}
+function clearBanner(){bannerData=null;$('#bimg').removeAttribute('src');$('#banner').classList.remove('has');updateBg();try{localStorage.removeItem('txd.banner')}catch(e){}}
+async function setWall(file){try{wall=await toData(file,1920);updateBg();store('txd.wall',wall)}catch(e){toast('Foto tidak bisa dibaca. Coba JPG, PNG, atau WebP.')}}
+function clearWall(){wall=null;updateBg();try{localStorage.removeItem('txd.wall')}catch(e){}}
+const bn=$('#banner');
+bn.addEventListener('click',e=>{if(!bn.classList.contains('has')&&!e.target.closest('.btop'))$('#bf').click()});
+$('#bAdd').onclick=e=>{e.stopPropagation();$('#bf').click()};
+$('#bPick').onclick=()=>$('#bf').click();
+$('#bClr').onclick=clearBanner;
+$('#bf').onchange=e=>{if(e.target.files[0])setBanner(e.target.files[0]);e.target.value=''};
+$('#bLook').onclick=()=>{const d=$('#look');d.open=!d.open;if(d.open)d.scrollIntoView({behavior:'smooth',block:'start'})};
+const bt=$('#bTop'),closeMenu=()=>{bt.classList.remove('open');$('#bGear').setAttribute('aria-expanded','false')};
+$('#bGear').onclick=e=>{e.stopPropagation();const o=bt.classList.toggle('open');$('#bGear').setAttribute('aria-expanded',String(o))};
+$('#bMenu').addEventListener('click',e=>{if(e.target.closest('button'))closeMenu()});
+document.addEventListener('click',e=>{if(!e.target.closest('#bTop'))closeMenu()});
+$('#wPick').onclick=()=>$('#wf').click();
+$('#wf').onchange=e=>{if(e.target.files[0])setWall(e.target.files[0]);e.target.value=''};
+$('#wClr').onclick=clearWall;
+['dragenter','dragover'].forEach(t=>bn.addEventListener(t,e=>{e.preventDefault();bn.classList.add('drag')}));
+['dragleave','drop'].forEach(t=>bn.addEventListener(t,e=>{e.preventDefault();bn.classList.remove('drag')}));
+bn.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(x=>x.type.startsWith('image/'));if(f)setBanner(f)});
+
+/* kilau kaca mengikuti jari/kursor */
+document.addEventListener('pointermove',e=>{
+  const g=e.target.closest&&e.target.closest('.glass');if(!g)return;
+  const r=g.getBoundingClientRect();g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px');
+},{passive:true});
+
+const sw=ls('txd.wall');if(sw)wall=sw;
+const sb=ls('txd.banner');if(sb)showBanner(sb,false);
+applyUI(false);
+
+</script>
 </body>
 </html>
